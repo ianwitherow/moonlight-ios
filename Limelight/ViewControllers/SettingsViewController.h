@@ -50,6 +50,9 @@
 // Which screen-sized resolution is selected: 0 none, 1 safe area, 2 full screen
 + (NSInteger) screenMatchMode;
 + (void) setScreenMatchMode:(NSInteger)mode;
+// Render scale for screen-matched resolutions, as a percentage (25-100)
++ (NSInteger) screenMatchScale;
++ (void) setScreenMatchScale:(NSInteger)scale;
 #endif
 
 @end

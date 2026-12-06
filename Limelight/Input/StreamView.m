@@ -46,6 +46,14 @@ static const double X1_MOUSE_SPEED_DIVISOR = 2.5;
     NSDictionary<NSString *, NSNumber *> *dictCodes;
 }
 
+- (void) layoutSubviews {
+    [super layoutSubviews];
+    
+#if !TARGET_OS_TV
+    [onScreenControls viewSizeChanged];
+#endif
+}
+
 - (void) setupStreamView:(ControllerSupport*)controllerSupport
      interactionDelegate:(id<UserInteractionDelegate>)interactionDelegate
                   config:(StreamConfiguration*)streamConfig {

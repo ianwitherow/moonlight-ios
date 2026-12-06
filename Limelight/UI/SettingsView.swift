@@ -36,6 +36,15 @@ final class SettingsStore: ObservableObject {
     ]
 
     @Published var resolution: ResolutionChoice = .preset(width: 1280, height: 720) { didSet { resolutionChanged() } }
+    /// Percentage of the screen's pixels for Match Display and Match Safe Area
+    @Published var renderScale = 100 {
+        didSet {
+            guard !loading, renderScale != oldValue else { return }
+            MLBridge.setScreenMatchScale(renderScale)
+            resetBitrate()
+        }
+    }
+    static let renderScales = [50, 75, 100]
     @Published var customWidth = 1920
     @Published var customHeight = 1080
     @Published var framerate = 60 { didSet { if framerate != oldValue { resetBitrate() } } }
@@ -70,6 +79,7 @@ final class SettingsStore: ObservableObject {
         let height = settings.height?.intValue ?? 720
         customWidth = width
         customHeight = height
+        renderScale = MLBridge.screenMatchScale()
         switch MLBridge.screenMatchMode() {
         case 1:
             resolution = .safeArea
@@ -119,6 +129,30 @@ final class SettingsStore: ObservableObject {
     }
 
     var maxCustomDimension: Int { supportsHEVC ? 8192 : 4096 }
+
+    var matchesScreen: Bool {
+        resolution == .matchDisplay || resolution == .safeArea
+    }
+
+    /// Devices still on the old 1280x720 default switch once to the screen's own
+    /// shape, which Apollo's virtual display streams without black bars. Half the
+    /// pixels keeps it light enough for a VPN; Settings can raise it.
+    static func adoptScreenMatchDefault(window: UIWindow?) {
+        let key = "MLScreenMatchDefaultAdopted"
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: key) else { return }
+        defaults.set(true, forKey: key)
+
+        let settings = MLBridge.loadSettings()
+        guard MLBridge.screenMatchMode() == 0,
+              settings.width?.intValue == 1280, settings.height?.intValue == 720 else { return }
+
+        MLBridge.setScreenMatchScale(50)
+        let store = SettingsStore(window: window)
+        // Resets the bitrate for the new size and saves
+        store.resolution = .matchDisplay
+        MLBridge.log("Switched the default resolution to Match Display at 50%", level: .info)
+    }
 
     func commitCustomSize() {
         let limit = maxCustomDimension
@@ -274,6 +308,17 @@ struct SettingsView: View {
                              detail: "\(store.streamSize.width) × \(store.streamSize.height)")
             }
 
+            if store.matchesScreen {
+                Picker(selection: $store.renderScale) {
+                    ForEach(SettingsStore.renderScales, id: \.self) { scale in
+                        Text("\(scale)%").tag(scale)
+                    }
+                } label: {
+                    SettingLabel("Scale", symbol: "arrow.up.left.and.arrow.down.right", color: .indigo)
+                }
+                .pickerStyle(.menu)
+            }
+
             if store.resolution == .custom {
                 HStack {
                     Text("Size")
@@ -361,9 +406,9 @@ struct SettingsView: View {
     private var videoFooter: String {
         switch store.resolution {
         case .matchDisplay:
-            return "Streams at this screen's full resolution. On iPhone Duo it follows whichever screen you're using when the stream starts. Changing the resolution or frame rate resets the bitrate to a recommended value."
+            return "Streams in this screen's exact shape, so Apollo's virtual display fills it with no black bars. On iPhone Duo it follows whichever screen you're using when the stream starts. A lower scale sends fewer pixels, which plays smoother over a VPN or weak Wi-Fi. Changing the resolution, scale or frame rate resets the bitrate to a recommended value."
         case .safeArea:
-            return "Streams at the screen's size minus the camera cutout, so nothing is hidden behind it. Changing the resolution or frame rate resets the bitrate to a recommended value."
+            return "Streams at the screen's size minus the camera cutout, so nothing is hidden behind it. A lower scale sends fewer pixels, which plays smoother over a VPN or weak Wi-Fi. Changing the resolution, scale or frame rate resets the bitrate to a recommended value."
         default:
             return "Changing the resolution or frame rate resets the bitrate to a recommended value."
         }

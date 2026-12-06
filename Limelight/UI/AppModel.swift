@@ -182,6 +182,8 @@ final class AppModel: NSObject, ObservableObject {
         }
 #endif
 
+        SettingsStore.adoptScreenMatchDefault(window: window)
+
         // Same order as the old main screen: client identity, saved PCs, then discovery
         CryptoManager.generateKeyPairUsingSSL()
         clientCert = CryptoManager.readCertFromFile()
@@ -206,9 +208,11 @@ final class AppModel: NSObject, ObservableObject {
         updateShortcuts()
 
         // Discovery changes host state on its own threads; the old screen
-        // re-read it every second, so do the same
+        // re-read it every second, so do the same. Not during a stream: nothing
+        // shows it then, and the main thread is busy with touch input.
         pollTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             MainActor.assumeIsolated {
+                guard !self.isStreaming else { return }
                 self.rebuild()
             }
         }

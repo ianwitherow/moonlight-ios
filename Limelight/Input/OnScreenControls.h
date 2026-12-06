@@ -32,5 +32,7 @@ typedef NS_ENUM(NSInteger, OnScreenControlsLevel) {
 - (void) setLevel:(OnScreenControlsLevel)level;
 - (OnScreenControlsLevel) getLevel;
 - (void) show;
+// Call when the view's size changes so the controls fit the new size
+- (void) viewSizeChanged;
 
 @end

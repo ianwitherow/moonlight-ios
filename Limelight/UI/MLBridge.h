@@ -59,6 +59,9 @@ typedef NS_ENUM(NSInteger, MLLogLevel) {
 // Screen-sized resolution: 0 none, 1 safe area, 2 full screen
 + (NSInteger)screenMatchMode;
 + (void)setScreenMatchMode:(NSInteger)mode;
+// Share of the screen's pixels a screen-sized resolution uses, as a percentage
++ (NSInteger)screenMatchScale;
++ (void)setScreenMatchScale:(NSInteger)scale;
 + (CGSize)screenStreamSizeForWindow:(nullable UIWindow*)window excludeSafeArea:(BOOL)excludeSafeArea NS_SWIFT_NAME(screenStreamSize(for:excludeSafeArea:));
 + (NSInteger)maximumFramesPerSecond;
 

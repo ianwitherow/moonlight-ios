@@ -201,12 +201,21 @@
     [SettingsViewController setScreenMatchMode:mode];
 }
 
++ (NSInteger)screenMatchScale {
+    return [SettingsViewController screenMatchScale];
+}
+
++ (void)setScreenMatchScale:(NSInteger)scale {
+    [SettingsViewController setScreenMatchScale:scale];
+}
+
 + (CGSize)screenStreamSizeForWindow:(UIWindow*)window excludeSafeArea:(BOOL)excludeSafeArea {
     if (window == nil) {
         // No window yet: use the whole main screen, in landscape
         CGSize pixels = [UIScreen mainScreen].nativeBounds.size;
-        int longSide = (int)MAX(pixels.width, pixels.height);
-        int shortSide = (int)MIN(pixels.width, pixels.height);
+        double scale = [SettingsViewController screenMatchScale] / 100.0;
+        int longSide = (int)lround(MAX(pixels.width, pixels.height) * scale);
+        int shortSide = (int)lround(MIN(pixels.width, pixels.height) * scale);
         return CGSizeMake(longSide & ~1, shortSide & ~1);
     }
     return [SettingsViewController screenStreamSizeForWindow:window excludeSafeArea:excludeSafeArea];

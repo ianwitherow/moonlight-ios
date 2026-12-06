@@ -62,6 +62,8 @@ const int RESOLUTION_TABLE_FULL_SCREEN_INDEX = 5;
 // Remembers that a screen-sized resolution was chosen, rather than only the
 // pixel size it had on the screen the app was on when settings were saved
 static NSString* const kResolutionScreenMatchKey = @"ResolutionScreenMatch";
+// Percentage of the screen's pixels a screen-matched stream uses (100 when unset)
+static NSString* const kResolutionScreenMatchScaleKey = @"ResolutionScreenMatchScale";
 typedef NS_ENUM(NSInteger, ResolutionScreenMatch) {
     ResolutionScreenMatchNone = 0,
     ResolutionScreenMatchSafeArea = 1,
@@ -95,6 +97,14 @@ static CGSize streamSizeForWindow(UIWindow* window, BOOL excludeSafeArea) {
         int tmp = pixelWidth;
         pixelWidth = pixelHeight;
         pixelHeight = tmp;
+    }
+
+    // A lower render scale keeps the screen's shape with fewer pixels, which a
+    // slow connection handles better. Apollo builds its virtual display to match.
+    NSInteger renderScale = [[NSUserDefaults standardUserDefaults] integerForKey:kResolutionScreenMatchScaleKey];
+    if (renderScale >= 25 && renderScale < 100) {
+        pixelWidth = (int)lround(pixelWidth * renderScale / 100.0);
+        pixelHeight = (int)lround(pixelHeight * renderScale / 100.0);
     }
 
     // Video dimensions must be even
@@ -653,6 +663,15 @@ BOOL isCustomResolution(CGSize res) {
 
 + (void) setScreenMatchMode:(NSInteger)mode {
     [[NSUserDefaults standardUserDefaults] setInteger:mode forKey:kResolutionScreenMatchKey];
+}
+
++ (NSInteger) screenMatchScale {
+    NSInteger scale = [[NSUserDefaults standardUserDefaults] integerForKey:kResolutionScreenMatchScaleKey];
+    return (scale >= 25 && scale <= 100) ? scale : 100;
+}
+
++ (void) setScreenMatchScale:(NSInteger)scale {
+    [[NSUserDefaults standardUserDefaults] setInteger:scale forKey:kResolutionScreenMatchScaleKey];
 }
 
 + (BOOL) getScreenMatchedStreamSize:(CGSize*)size forWindow:(UIWindow*)window {
