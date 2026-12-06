@@ -38,4 +38,11 @@
 
 - (void) saveSettings;
 
+#if !TARGET_OS_TV
+// If the user picked one of the screen-sized resolutions, returns the stream size
+// for the screen the window is on right now. iPhone Duo changes screens when it
+// folds or unfolds, so the size saved in settings may belong to the other screen.
++ (BOOL) getScreenMatchedStreamSize:(CGSize*)size forWindow:(UIWindow*)window;
+#endif
+
 @end

@@ -623,6 +623,16 @@ static NSMutableSet* hostList;
     
     _streamConfig.height = [streamSettings.height intValue];
     _streamConfig.width = [streamSettings.width intValue];
+#if !TARGET_OS_TV
+    // Screen-sized resolutions follow the screen the app is on now, so iPhone Duo
+    // streams at the inner display's size when unfolded and the outer one's when folded
+    CGSize screenSize;
+    if ([SettingsViewController getScreenMatchedStreamSize:&screenSize forWindow:self.view.window]) {
+        _streamConfig.width = (int)screenSize.width;
+        _streamConfig.height = (int)screenSize.height;
+        Log(LOG_I, @"Streaming at the current screen size: %dx%d", _streamConfig.width, _streamConfig.height);
+    }
+#endif
 #if TARGET_OS_TV
     // Don't allow streaming 4K on the Apple TV HD
     struct utsname systemInfo;

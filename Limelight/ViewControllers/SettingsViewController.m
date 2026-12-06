@@ -54,6 +54,45 @@ const int RESOLUTION_TABLE_SIZE = 7;
 const int RESOLUTION_TABLE_CUSTOM_INDEX = RESOLUTION_TABLE_SIZE - 1;
 CGSize resolutionTable[RESOLUTION_TABLE_SIZE];
 
+#if !TARGET_OS_TV
+// Indices of the screen-sized entries in resolutionTable
+const int RESOLUTION_TABLE_SAFE_AREA_INDEX = 4;
+const int RESOLUTION_TABLE_FULL_SCREEN_INDEX = 5;
+
+// Remembers that a screen-sized resolution was chosen, rather than only the
+// pixel size it had on the screen the app was on when settings were saved
+static NSString* const kResolutionScreenMatchKey = @"ResolutionScreenMatch";
+typedef NS_ENUM(NSInteger, ResolutionScreenMatch) {
+    ResolutionScreenMatchNone = 0,
+    ResolutionScreenMatchSafeArea = 1,
+    ResolutionScreenMatchFullScreen = 2,
+};
+
+static CGSize streamSizeForWindow(UIWindow* window, BOOL excludeSafeArea) {
+    CGFloat width = window.bounds.size.width;
+    CGFloat height = window.bounds.size.height;
+    if (excludeSafeArea) {
+        width -= window.safeAreaInsets.left + window.safeAreaInsets.right;
+    }
+
+    // Use the physical pixel density of the screen the window is on
+    CGFloat scale = window.screen.nativeScale;
+    int pixelWidth = (int)(width * scale);
+    int pixelHeight = (int)(height * scale);
+
+    // Streams are landscape. The inner display of iPhone Duo doesn't apply the
+    // app's landscape-only orientation lock, so the window can be portrait.
+    if (pixelHeight > pixelWidth) {
+        int tmp = pixelWidth;
+        pixelWidth = pixelHeight;
+        pixelHeight = tmp;
+    }
+
+    // Video dimensions must be even
+    return CGSizeMake(pixelWidth & ~1, pixelHeight & ~1);
+}
+#endif
+
 -(int)getSliderValueForBitrate:(NSInteger)bitrate {
     int i;
     
@@ -142,10 +181,15 @@ BOOL isCustomResolution(CGSize res) {
 
     // Get the size of the screen with and without safe area insets
     UIWindow *window = UIApplication.sharedApplication.windows.firstObject;
+#if TARGET_OS_TV
     CGFloat screenScale = window.screen.scale;
     CGFloat safeAreaWidth = (window.frame.size.width - window.safeAreaInsets.left - window.safeAreaInsets.right) * screenScale;
     CGFloat fullScreenWidth = window.frame.size.width * screenScale;
     CGFloat fullScreenHeight = window.frame.size.height * screenScale;
+#else
+    CGSize safeAreaSize = streamSizeForWindow(window, YES);
+    CGSize fullScreenSize = streamSizeForWindow(window, NO);
+#endif
     
     self.resolutionDisplayView.layer.cornerRadius = 10;
     self.resolutionDisplayView.clipsToBounds = YES;
@@ -156,8 +200,13 @@ BOOL isCustomResolution(CGSize res) {
     resolutionTable[1] = CGSizeMake(1280, 720);
     resolutionTable[2] = CGSizeMake(1920, 1080);
     resolutionTable[3] = CGSizeMake(3840, 2160);
+#if TARGET_OS_TV
     resolutionTable[4] = CGSizeMake(safeAreaWidth, fullScreenHeight);
     resolutionTable[5] = CGSizeMake(fullScreenWidth, fullScreenHeight);
+#else
+    resolutionTable[RESOLUTION_TABLE_SAFE_AREA_INDEX] = safeAreaSize;
+    resolutionTable[RESOLUTION_TABLE_FULL_SCREEN_INDEX] = fullScreenSize;
+#endif
     resolutionTable[6] = CGSizeMake([currentSettings.width integerValue], [currentSettings.height integerValue]); // custom initial value
     
     // Don't populate the custom entry unless we have a custom resolution
@@ -187,6 +236,21 @@ BOOL isCustomResolution(CGSize res) {
             break;
         }
     }
+
+#if !TARGET_OS_TV
+    // A screen-sized choice stays selected even if the saved size came from the
+    // other screen (iPhone Duo folded vs. unfolded)
+    switch ([[NSUserDefaults standardUserDefaults] integerForKey:kResolutionScreenMatchKey]) {
+        case ResolutionScreenMatchSafeArea:
+            resolution = RESOLUTION_TABLE_SAFE_AREA_INDEX;
+            resolutionTable[RESOLUTION_TABLE_CUSTOM_INDEX] = CGSizeMake(0, 0);
+            break;
+        case ResolutionScreenMatchFullScreen:
+            resolution = RESOLUTION_TABLE_FULL_SCREEN_INDEX;
+            resolutionTable[RESOLUTION_TABLE_CUSTOM_INDEX] = CGSizeMake(0, 0);
+            break;
+    }
+#endif
 
     // Only show the 120 FPS option if we have a > 60-ish Hz display
     bool enable120Fps = false;
@@ -538,6 +602,19 @@ BOOL isCustomResolution(CGSize res) {
     BOOL absoluteTouchMode = [self.touchModeSelector selectedSegmentIndex] == 1;
     BOOL statsOverlay = [self.statsOverlaySelector selectedSegmentIndex] == 1;
     BOOL enableHdr = [self.hdrSelector selectedSegmentIndex] == 1;
+#if !TARGET_OS_TV
+    ResolutionScreenMatch screenMatch = ResolutionScreenMatchNone;
+    BOOL customSelected = [self.resolutionSelector selectedSegmentIndex] + 1 == [self.resolutionSelector numberOfSegments];
+    if (!customSelected) {
+        if ([self.resolutionSelector selectedSegmentIndex] == RESOLUTION_TABLE_SAFE_AREA_INDEX) {
+            screenMatch = ResolutionScreenMatchSafeArea;
+        }
+        else if ([self.resolutionSelector selectedSegmentIndex] == RESOLUTION_TABLE_FULL_SCREEN_INDEX) {
+            screenMatch = ResolutionScreenMatchFullScreen;
+        }
+    }
+    [[NSUserDefaults standardUserDefaults] setInteger:screenMatch forKey:kResolutionScreenMatchKey];
+#endif
     [dataMan saveSettingsWithBitrate:_bitrate
                            framerate:framerate
                               height:height
@@ -555,6 +632,25 @@ BOOL isCustomResolution(CGSize res) {
                    absoluteTouchMode:absoluteTouchMode
                         statsOverlay:statsOverlay];
 }
+
+#if !TARGET_OS_TV
++ (BOOL) getScreenMatchedStreamSize:(CGSize*)size forWindow:(UIWindow*)window {
+    if (window == nil) {
+        return NO;
+    }
+
+    switch ([[NSUserDefaults standardUserDefaults] integerForKey:kResolutionScreenMatchKey]) {
+        case ResolutionScreenMatchSafeArea:
+            *size = streamSizeForWindow(window, YES);
+            return YES;
+        case ResolutionScreenMatchFullScreen:
+            *size = streamSizeForWindow(window, NO);
+            return YES;
+        default:
+            return NO;
+    }
+}
+#endif
 
 - (void)didReceiveMemoryWarning {
     [super didReceiveMemoryWarning];
