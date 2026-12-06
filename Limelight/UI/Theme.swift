@@ -137,6 +137,8 @@ struct StatusDot: View {
 struct SectionHeader: View {
     let title: String
     var detail: String? = nil
+    /// Shows a small spinner at the trailing edge while the section refreshes
+    var loading = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
@@ -148,7 +150,18 @@ struct SectionHeader: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
+            if loading {
+                HStack(spacing: 6) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text("Updating")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
+                .transition(.opacity)
+            }
         }
+        .animation(.easeInOut(duration: 0.2), value: loading)
     }
 }
 

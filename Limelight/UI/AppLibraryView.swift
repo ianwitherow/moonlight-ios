@@ -52,7 +52,8 @@ struct AppLibraryView: View {
 
                 VStack(alignment: .leading, spacing: 14) {
                     SectionHeader(title: query.isEmpty ? "Library" : "Results",
-                                  detail: allApps.isEmpty ? nil : "\(visibleApps.count)")
+                                  detail: allApps.isEmpty ? nil : "\(visibleApps.count)",
+                                  loading: isLoading && !allApps.isEmpty)
 
                     if allApps.isEmpty {
                         if isLoading {
@@ -92,11 +93,9 @@ struct AppLibraryView: View {
             await model.refreshAppsAndWait(hostId)
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if isLoading && !allApps.isEmpty {
-                    ProgressView()
-                }
-            }
+            // A single item: iPhone Duo's folded screen puts toolbar buttons in a
+            // side rail, where an item holding a spinner showed as an empty bubble.
+            // The refresh spinner sits next to the Library heading instead.
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Toggle(isOn: $showHidden) {
@@ -138,7 +137,7 @@ struct AppLibraryView: View {
                         Label("Stream Settings", systemImage: "slider.horizontal.3")
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(systemName: "ellipsis")
                 }
                 .accessibilityLabel("More")
             }
