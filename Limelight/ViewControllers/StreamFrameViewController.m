@@ -18,6 +18,10 @@
 #include <arpa/inet.h>
 #include <Limelight.h>
 
+#if !TARGET_OS_TV
+#import "MLBridge.h"
+#endif
+
 #if TARGET_OS_TV
 #import <AVFoundation/AVDisplayCriteria.h>
 #import <AVKit/AVDisplayManager.h>
@@ -48,6 +52,7 @@
     UIScrollView *_scrollView;
     BOOL _userIsInteracting;
     CGSize _keyboardSize;
+    BOOL _cleanedUp;
     
 #if !TARGET_OS_TV
     UIScreenEdgePanGestureRecognizer *_exitSwipeRecognizer;
@@ -82,6 +87,13 @@
     
     [self.navigationController setNavigationBarHidden:YES animated:YES];
     
+#if !TARGET_OS_TV
+    // Also created in code now (not only from the storyboard), so set what the
+    // storyboard scene used to: multi-touch for gestures and a plain backdrop
+    self.view.multipleTouchEnabled = YES;
+    self.view.backgroundColor = [UIColor blackColor];
+#endif
+    
     [UIApplication sharedApplication].idleTimerDisabled = YES;
     
     _settings = [[[DataManager alloc] init] getSettings];
@@ -89,6 +101,9 @@
     _stageLabel = [[UILabel alloc] init];
     [_stageLabel setUserInteractionEnabled:NO];
     [_stageLabel setText:[NSString stringWithFormat:@"Starting %@...", self.streamConfig.appName]];
+#if !TARGET_OS_TV
+    _stageLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
+#endif
     [_stageLabel sizeToFit];
     _stageLabel.textAlignment = NSTextAlignmentCenter;
     _stageLabel.textColor = [UIColor whiteColor];
@@ -99,7 +114,8 @@
 #if TARGET_OS_TV
     [_spinner setActivityIndicatorViewStyle:UIActivityIndicatorViewStyleWhiteLarge];
 #else
-    [_spinner setActivityIndicatorViewStyle:UIActivityIndicatorViewStyleWhite];
+    [_spinner setActivityIndicatorViewStyle:UIActivityIndicatorViewStyleLarge];
+    _spinner.color = [UIColor whiteColor];
 #endif
     [_spinner sizeToFit];
     [_spinner startAnimating];
@@ -145,11 +161,19 @@
 #if TARGET_OS_TV
     [_tipLabel setText:@"Tip: Tap the Play/Pause button on the Apple TV Remote to disconnect from your PC"];
 #else
-    [_tipLabel setText:@"Tip: Swipe from the left edge to disconnect from your PC"];
+    [_tipLabel setText:@"Swipe from the left edge to disconnect. Tap with three fingers for the keyboard."];
+    _tipLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+    _tipLabel.numberOfLines = 0;
 #endif
     
+#if TARGET_OS_TV
     [_tipLabel sizeToFit];
     _tipLabel.textColor = [UIColor whiteColor];
+#else
+    CGSize tipSize = [_tipLabel sizeThatFits:CGSizeMake(MAX(self.view.bounds.size.width - 48, 200), CGFLOAT_MAX)];
+    _tipLabel.bounds = CGRectMake(0, 0, ceil(tipSize.width), ceil(tipSize.height));
+    _tipLabel.textColor = [UIColor colorWithWhite:1.0 alpha:0.7];
+#endif
     _tipLabel.textAlignment = NSTextAlignmentCenter;
     _tipLabel.center = CGPointMake(self.view.frame.size.width / 2, self.view.frame.size.height * 0.9);
     
@@ -236,9 +260,15 @@
         _scrollView.contentSize = _scrollView.bounds.size;
     }
 
-    _stageLabel.center = CGPointMake(size.width / 2, _stageLabel.center.y);
-    _spinner.center = CGPointMake(size.width / 2, _spinner.center.y);
-    _tipLabel.center = CGPointMake(size.width / 2, _tipLabel.center.y);
+    // The view can load at the presenting screen's size (portrait) and then
+    // rotate to landscape, so place the loading text from the final size
+    _stageLabel.center = CGPointMake(size.width / 2, size.height / 2);
+    _spinner.center = CGPointMake(size.width / 2, size.height / 2 - _stageLabel.frame.size.height - _spinner.frame.size.height);
+#if !TARGET_OS_TV
+    CGSize tipSize = [_tipLabel sizeThatFits:CGSizeMake(MAX(size.width - 48, 200), CGFLOAT_MAX)];
+    _tipLabel.bounds = CGRectMake(0, 0, ceil(tipSize.width), ceil(tipSize.height));
+#endif
+    _tipLabel.center = CGPointMake(size.width / 2, size.height * 0.9);
 
     [_streamMan updateRendererLayout];
 }
@@ -246,15 +276,36 @@
 - (void)willMoveToParentViewController:(UIViewController *)parent {
     // Only cleanup when we're being destroyed
     if (parent == nil) {
-        [_controllerSupport cleanup];
-        [UIApplication sharedApplication].idleTimerDisabled = NO;
-        [_streamMan stopStream];
-        if (_inactivityTimer != nil) {
-            [_inactivityTimer invalidate];
-            _inactivityTimer = nil;
-        }
-        [[NSNotificationCenter defaultCenter] removeObserver:self];
+        [self cleanupStream];
     }
+}
+
+#if !TARGET_OS_TV
+- (void)viewDidDisappear:(BOOL)animated {
+    [super viewDidDisappear:animated];
+    
+    // Presented modally (the SwiftUI interface), there is no parent to leave,
+    // so clean up when dismissed instead
+    if (self.isBeingDismissed) {
+        [self cleanupStream];
+    }
+}
+#endif
+
+- (void)cleanupStream {
+    if (_cleanedUp) {
+        return;
+    }
+    _cleanedUp = YES;
+    
+    [_controllerSupport cleanup];
+    [UIApplication sharedApplication].idleTimerDisabled = NO;
+    [_streamMan stopStream];
+    if (_inactivityTimer != nil) {
+        [_inactivityTimer invalidate];
+        _inactivityTimer = nil;
+    }
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
 #if 0
@@ -339,6 +390,16 @@
     
     [_statsUpdateTimer invalidate];
     _statsUpdateTimer = nil;
+    
+#if !TARGET_OS_TV
+    if (self.exitHandler != nil) {
+        // Several paths can end the stream; only leave once
+        void (^handler)(void) = self.exitHandler;
+        self.exitHandler = nil;
+        handler();
+        return;
+    }
+#endif
     
     [self.navigationController popToRootViewControllerAnimated:YES];
 }
@@ -551,8 +612,13 @@
         // Allow the display to go to sleep now
         [UIApplication sharedApplication].idleTimerDisabled = NO;
         
-        UIAlertController* alert = [UIAlertController alertControllerWithTitle:@"Connection Error"
-                                                                       message:message
+#if !TARGET_OS_TV
+        NSString* shownMessage = [MLBridge friendlyLaunchFailure:message];
+#else
+        NSString* shownMessage = message;
+#endif
+        UIAlertController* alert = [UIAlertController alertControllerWithTitle:@"Couldn't Start Streaming"
+                                                                       message:shownMessage
                                                                 preferredStyle:UIAlertControllerStyleAlert];
         [Utils addHelpOptionToDialog:alert];
         [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction* action){
@@ -728,6 +794,18 @@
 }
 
 - (BOOL)shouldAutorotate {
+    return YES;
+}
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations {
+    // Streams are landscape. The rest of the app also rotates to portrait on phones.
+    if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone) {
+        return UIInterfaceOrientationMaskLandscape;
+    }
+    return UIInterfaceOrientationMaskAll;
+}
+
+- (BOOL)prefersStatusBarHidden {
     return YES;
 }
 

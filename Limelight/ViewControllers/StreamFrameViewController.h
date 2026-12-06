@@ -21,6 +21,12 @@
 #endif
 @property (nonatomic) StreamConfiguration* streamConfig;
 
+#if !TARGET_OS_TV
+// Called on the main thread when the stream ends and the view should go away.
+// Without it, the view pops its navigation stack as before.
+@property (nonatomic, copy) void (^exitHandler)(void);
+#endif
+
 -(void)updatePreferredDisplayMode:(BOOL)streamActive;
 
 @end

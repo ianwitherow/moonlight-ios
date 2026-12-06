@@ -8,6 +8,10 @@
 
 #import "AppDelegate.h"
 
+#if !TARGET_OS_TV
+#import "Moonlight-Swift.h"
+#endif
+
 @implementation AppDelegate
 
 @synthesize managedObjectContext = _managedObjectContext;
@@ -36,6 +40,9 @@ static NSString* DB_NAME = @"Limelight_iOS.sqlite";
 - (void)application:(UIApplication *)application performActionForShortcutItem:(UIApplicationShortcutItem *)shortcutItem completionHandler:(void (^)(BOOL succeeded))completionHandler {
     _pcUuidToLoad = (NSString*)[shortcutItem.userInfo objectForKey:@"UUID"];
     _shortcutCompletionHandler = completionHandler;
+    
+    // The SwiftUI interface opens the PC when it sees this
+    [[NSNotificationCenter defaultCenter] postNotificationName:@"MLPendingShortcutAction" object:nil];
 }
 #endif
 
@@ -229,12 +236,12 @@ static NSString* DB_NAME = @"Limelight_iOS.sqlite";
         appDelegate.pcUuidToLoad = (NSString*)[shortcut.userInfo objectForKey:@"UUID"];
     }
 
-    // Same storyboards as UIMainStoryboardFile / UIMainStoryboardFile~ipad
-    NSString* storyboardName = UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad ? @"iPad" : @"iPhone";
-    UIStoryboard* storyboard = [UIStoryboard storyboardWithName:storyboardName bundle:nil];
-
+    // The SwiftUI interface (Limelight/UI) replaces the storyboard screens on iOS
     self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*)scene];
-    self.window.rootViewController = [storyboard instantiateInitialViewController];
+    self.window.rootViewController = [MLRootViewControllerFactory makeRootViewController];
+    // The interface is designed dark; this also styles alerts the stream screen shows
+    self.window.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    self.window.tintColor = [UIColor colorWithRed:0.50 green:0.56 blue:1.0 alpha:1.0];
     appDelegate.window = self.window;
     [self.window makeKeyAndVisible];
 }

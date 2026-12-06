@@ -72,7 +72,16 @@ static CGSize streamSizeForWindow(UIWindow* window, BOOL excludeSafeArea) {
     CGFloat width = window.bounds.size.width;
     CGFloat height = window.bounds.size.height;
     if (excludeSafeArea) {
-        width -= window.safeAreaInsets.left + window.safeAreaInsets.right;
+        UIEdgeInsets insets = window.safeAreaInsets;
+        if (height > width && UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone) {
+            // A portrait iPhone window still streams in landscape. The camera
+            // housing's inset (the larger of top and bottom) then sits on both
+            // the left and the right, as landscape safe areas are symmetric.
+            height -= 2 * MAX(insets.top, insets.bottom);
+        }
+        else {
+            width -= insets.left + insets.right;
+        }
     }
 
     // Use the physical pixel density of the screen the window is on
@@ -634,6 +643,18 @@ BOOL isCustomResolution(CGSize res) {
 }
 
 #if !TARGET_OS_TV
++ (CGSize) screenStreamSizeForWindow:(UIWindow*)window excludeSafeArea:(BOOL)excludeSafeArea {
+    return streamSizeForWindow(window, excludeSafeArea);
+}
+
++ (NSInteger) screenMatchMode {
+    return [[NSUserDefaults standardUserDefaults] integerForKey:kResolutionScreenMatchKey];
+}
+
++ (void) setScreenMatchMode:(NSInteger)mode {
+    [[NSUserDefaults standardUserDefaults] setInteger:mode forKey:kResolutionScreenMatchKey];
+}
+
 + (BOOL) getScreenMatchedStreamSize:(CGSize*)size forWindow:(UIWindow*)window {
     if (window == nil) {
         return NO;

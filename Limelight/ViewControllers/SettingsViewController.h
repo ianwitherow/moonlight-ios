@@ -43,6 +43,13 @@
 // for the screen the window is on right now. iPhone Duo changes screens when it
 // folds or unfolds, so the size saved in settings may belong to the other screen.
 + (BOOL) getScreenMatchedStreamSize:(CGSize*)size forWindow:(UIWindow*)window;
+
+// The stream size that a screen-sized resolution gives on the window's screen right now
++ (CGSize) screenStreamSizeForWindow:(UIWindow*)window excludeSafeArea:(BOOL)excludeSafeArea;
+
+// Which screen-sized resolution is selected: 0 none, 1 safe area, 2 full screen
++ (NSInteger) screenMatchMode;
++ (void) setScreenMatchMode:(NSInteger)mode;
 #endif
 
 @end

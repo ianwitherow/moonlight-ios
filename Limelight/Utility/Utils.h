@@ -14,11 +14,12 @@ typedef NS_ENUM(int, PairState) {
     PairStatePaired
 };
 
+// Swift sees this as HostState, because State clashes with SwiftUI's property wrapper
 typedef NS_ENUM(int, State) {
     StateUnknown,
     StateOffline,
     StateOnline
-};
+} NS_SWIFT_NAME(HostState);
 
 FOUNDATION_EXPORT NSString *const deviceName;
 

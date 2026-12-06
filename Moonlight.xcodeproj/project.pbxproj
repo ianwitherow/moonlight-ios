@@ -7,6 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		5DF0BF9007FDA1CDF662A364 /* MLBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 30C0BD55C0E5C238AA486C12 /* MLBridge.m */; };
+		93C57CCBBA270CD07BD4F0AB /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D41A38E8923274549AB3DD10 /* Theme.swift */; };
+		A3A51B5DC29E8ABD6049FE1F /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E19993C8CFB97E53164CCD2B /* AppModel.swift */; };
+		B9E66CCE6E3ED3C99FE14A42 /* BoxArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B06DDE6B0F0E0A60549B2B0 /* BoxArt.swift */; };
+		6112891CF403B09BAA2A4893 /* HostListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6BECCD748E9246B69A755F7 /* HostListView.swift */; };
+		78BA4E9A3A95B06448312560 /* AppLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B386A7F214C31A1880C0FE5 /* AppLibraryView.swift */; };
+		5BB83CFE5AEA21AFFD8BFF5A /* PairingSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BD9ABA52E7E2D8301C13E89 /* PairingSheet.swift */; };
+		4BA39BC06D9E1D5338EB1081 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A026826996D09FB2BF446686 /* SettingsView.swift */; };
+		A50F0A9D959CA436F29A547B /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D073E1B47C5FB07AC54CA24 /* RootView.swift */; };
 		693B3A9B218638CD00982F7B /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 693B3A9A218638CD00982F7B /* Settings.bundle */; };
 		98181BE92791277400E43572 /* libSDL2.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 98181BE82791275D00E43572 /* libSDL2.a */; };
 		98181BEB2791278F00E43572 /* libSDL2.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 98181BEA2791278300E43572 /* libSDL2.a */; };
@@ -170,6 +179,16 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		1CC51781DB99186379F832DF /* MLBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MLBridge.h; sourceTree = "<group>"; };
+		30C0BD55C0E5C238AA486C12 /* MLBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MLBridge.m; sourceTree = "<group>"; };
+		D41A38E8923274549AB3DD10 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		E19993C8CFB97E53164CCD2B /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		1B06DDE6B0F0E0A60549B2B0 /* BoxArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoxArt.swift; sourceTree = "<group>"; };
+		A6BECCD748E9246B69A755F7 /* HostListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostListView.swift; sourceTree = "<group>"; };
+		9B386A7F214C31A1880C0FE5 /* AppLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLibraryView.swift; sourceTree = "<group>"; };
+		5BD9ABA52E7E2D8301C13E89 /* PairingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingSheet.swift; sourceTree = "<group>"; };
+		A026826996D09FB2BF446686 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		1D073E1B47C5FB07AC54CA24 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		566E9D2B2770B23A00EF7BFE /* Moonlight v1.7.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "Moonlight v1.7.xcdatamodel"; sourceTree = "<group>"; };
 		693B3A9A218638CD00982F7B /* Settings.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = Settings.bundle; sourceTree = "<group>"; };
 		9803CCAB254F9EAF00EE185E /* ConnectionCallbacks.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ConnectionCallbacks.h; sourceTree = "<group>"; };
@@ -365,6 +384,23 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		66CA71E739E031DD0D82F35C /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				1CC51781DB99186379F832DF /* MLBridge.h */,
+				30C0BD55C0E5C238AA486C12 /* MLBridge.m */,
+				D41A38E8923274549AB3DD10 /* Theme.swift */,
+				E19993C8CFB97E53164CCD2B /* AppModel.swift */,
+				1B06DDE6B0F0E0A60549B2B0 /* BoxArt.swift */,
+				A6BECCD748E9246B69A755F7 /* HostListView.swift */,
+				9B386A7F214C31A1880C0FE5 /* AppLibraryView.swift */,
+				5BD9ABA52E7E2D8301C13E89 /* PairingSheet.swift */,
+				A026826996D09FB2BF446686 /* SettingsView.swift */,
+				1D073E1B47C5FB07AC54CA24 /* RootView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
 		9896219423D15C2900211983 /* X1Kit */ = {
 			isa = PBXGroup;
 			children = (
@@ -451,6 +487,7 @@
 				FB89460E19F646E200339C8A /* Network */,
 				FB89461519F646E200339C8A /* Stream */,
 				FB89461E19F646E200339C8A /* Utility */,
+				66CA71E739E031DD0D82F35C /* UI */,
 				FB89462319F646E200339C8A /* ViewControllers */,
 				FBD3495F1A004453002D2A60 /* Database */,
 				FB290CFA19B2C406004C83CF /* Supporting Files */,
@@ -885,6 +922,15 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5DF0BF9007FDA1CDF662A364 /* MLBridge.m in Sources */,
+				93C57CCBBA270CD07BD4F0AB /* Theme.swift in Sources */,
+				A3A51B5DC29E8ABD6049FE1F /* AppModel.swift in Sources */,
+				B9E66CCE6E3ED3C99FE14A42 /* BoxArt.swift in Sources */,
+				6112891CF403B09BAA2A4893 /* HostListView.swift in Sources */,
+				78BA4E9A3A95B06448312560 /* AppLibraryView.swift in Sources */,
+				5BB83CFE5AEA21AFFD8BFF5A /* PairingSheet.swift in Sources */,
+				4BA39BC06D9E1D5338EB1081 /* SettingsView.swift in Sources */,
+				A50F0A9D959CA436F29A547B /* RootView.swift in Sources */,
 				FB290D0719B2C406004C83CF /* Limelight.xcdatamodeld in Sources */,
 				9819CC22254F180F008A7C8E /* AbsoluteTouchHandler.m in Sources */,
 				9819CC14254F107A008A7C8E /* RelativeTouchHandler.m in Sources */,
@@ -1218,7 +1264,7 @@
 				);
 				INFOPLIST_FILE = "Limelight/Limelight-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -1240,6 +1286,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				SKIP_INSTALL = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OBJC_BRIDGING_HEADER = "Limelight/Input/Moonlight-Bridging-Header.h";
 				SWIFT_OBJC_INTERFACE_HEADER_NAME = "Moonlight-Swift.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -1268,7 +1315,7 @@
 				);
 				INFOPLIST_FILE = "Limelight/Limelight-Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
-				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
