@@ -182,11 +182,14 @@ final class AppModel: NSObject, ObservableObject {
         }
 #endif
 
-        SettingsStore.adoptScreenMatchDefault(window: window)
-
         // Same order as the old main screen: client identity, saved PCs, then discovery
         CryptoManager.generateKeyPairUsingSSL()
         clientCert = CryptoManager.readCertFromFile()
+
+        // Settings can't be saved until the device ID exists, which a fresh
+        // install only gets here
+        _ = IdManager.getUniqueId()
+        SettingsStore.adoptScreenMatchDefault(window: window)
 
         let saved = MLBridge.savedHosts()
         for host in saved {

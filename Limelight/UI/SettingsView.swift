@@ -258,15 +258,30 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                videoSection
-                controlsSection
-                audioSection
-                advancedSection
-                tipsSection
-                aboutSection
+            ScrollViewReader { proxy in
+                Form {
+                    videoSection.id("video")
+                    controlsSection.id("controls")
+                    audioSection.id("audio")
+                    advancedSection.id("advanced")
+                    tipsSection.id("tips")
+                    aboutSection.id("about")
+                }
+                .scrollContentBackground(.hidden)
+                // Rows stretched across a landscape screen are hard to scan
+                .frame(maxWidth: 700)
+                .frame(maxWidth: .infinity)
+#if DEBUG
+                .onAppear {
+                    // Testing hook for simulator screenshots: -MLDemoScroll controls|audio|...
+                    if let target = UserDefaults.standard.string(forKey: "MLDemoScroll") {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            proxy.scrollTo(target, anchor: .top)
+                        }
+                    }
+                }
+#endif
             }
-            .scrollContentBackground(.hidden)
             .background(AppBackground())
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -316,7 +331,6 @@ struct SettingsView: View {
                 } label: {
                     SettingLabel("Scale", symbol: "arrow.up.left.and.arrow.down.right", color: .indigo)
                 }
-                .pickerStyle(.menu)
             }
 
             if store.resolution == .custom {
@@ -406,9 +420,9 @@ struct SettingsView: View {
     private var videoFooter: String {
         switch store.resolution {
         case .matchDisplay:
-            return "Streams in this screen's exact shape, so Apollo's virtual display fills it with no black bars. On iPhone Duo it follows whichever screen you're using when the stream starts. A lower scale sends fewer pixels, which plays smoother over a VPN or weak Wi-Fi. Changing the resolution, scale or frame rate resets the bitrate to a recommended value."
+            return "Streams in the shape of the screen you start on, so Apollo fills it with no black bars. A lower scale sends fewer pixels and plays smoother over a VPN."
         case .safeArea:
-            return "Streams at the screen's size minus the camera cutout, so nothing is hidden behind it. A lower scale sends fewer pixels, which plays smoother over a VPN or weak Wi-Fi. Changing the resolution, scale or frame rate resets the bitrate to a recommended value."
+            return "Like Match Display, minus the camera cutout. A lower scale sends fewer pixels and plays smoother over a VPN."
         default:
             return "Changing the resolution or frame rate resets the bitrate to a recommended value."
         }

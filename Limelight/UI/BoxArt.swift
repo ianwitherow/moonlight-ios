@@ -56,9 +56,16 @@ struct BoxArtView: View {
         let image = loaded ?? app.artPath.flatMap { BoxArtCache.shared.cached($0) }
         ZStack {
             if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
+                // Fill the space we're given without growing past it: a bare
+                // scaledToFill image takes its overflow as its own size, which
+                // spread the blurred art behind the Now Playing card as a haze
+                Color.clear
+                    .overlay {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                    }
+                    .clipped()
             } else {
                 PlaceholderArt(name: app.name, showsTitle: showsTitleOnPlaceholder)
             }

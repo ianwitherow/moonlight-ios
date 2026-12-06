@@ -39,6 +39,37 @@ struct AppLibraryView: View {
 
     private var tileWidth: CGFloat { sizeClass == .regular ? 150 : 104 }
 
+    /// A handful of apps fit on one screen; search only earns its space past that
+    private var showsSearch: Bool { allApps.count > 8 || !query.isEmpty }
+
+    private var sectionHeader: some View {
+        SectionHeader(title: query.isEmpty ? "Library" : "Results",
+                      detail: allApps.isEmpty ? nil : "\(visibleApps.count)",
+                      loading: isLoading && !allApps.isEmpty)
+    }
+
+    /// The heading, with the search field beside it on wide screens and below it on narrow ones
+    @ViewBuilder
+    private var libraryHeader: some View {
+        if showsSearch {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    sectionHeader
+                    LibrarySearchField(text: $query)
+                        .frame(width: 260)
+                }
+                .frame(minWidth: 560)
+
+                VStack(alignment: .leading, spacing: 12) {
+                    sectionHeader
+                    LibrarySearchField(text: $query)
+                }
+            }
+        } else {
+            sectionHeader
+        }
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
@@ -51,9 +82,7 @@ struct AppLibraryView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 14) {
-                    SectionHeader(title: query.isEmpty ? "Library" : "Results",
-                                  detail: allApps.isEmpty ? nil : "\(visibleApps.count)",
-                                  loading: isLoading && !allApps.isEmpty)
+                    libraryHeader
 
                     if allApps.isEmpty {
                         if isLoading {
@@ -88,7 +117,6 @@ struct AppLibraryView: View {
         .background(AppBackground())
         .navigationTitle(host?.name ?? "Apps")
         .navigationBarTitleDisplayMode(.large)
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Search apps")
         .refreshable {
             await model.refreshAppsAndWait(hostId)
         }
@@ -314,14 +342,17 @@ struct AppTile: View {
                                           lineWidth: app.running ? 2.5 : 1)
                     }
                     .overlay(alignment: .topLeading) {
+                        // Small enough to leave the art readable; the green
+                        // border and the Now Playing card say the rest
                         if app.running {
-                            Label("Playing", systemImage: "play.fill")
-                                .font(.caption2.weight(.heavy))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Theme.online, in: Capsule())
+                            Image(systemName: "play.fill")
+                                .font(.system(size: 9, weight: .black))
                                 .foregroundStyle(.black)
-                                .padding(7)
+                                .frame(width: 22, height: 22)
+                                .background(Theme.online, in: Circle())
+                                .shadow(color: .black.opacity(0.4), radius: 3, y: 1)
+                                .padding(6)
+                                .accessibilityLabel("Playing")
                         }
                     }
                     .overlay(alignment: .topTrailing) {
@@ -393,6 +424,48 @@ struct AppTile: View {
             .font(.caption2.weight(.bold))
             .padding(6)
             .background(.ultraThinMaterial, in: Circle())
+    }
+}
+
+/// Search for the library, sized and placed with the content rather than the navigation bar
+struct LibrarySearchField: View {
+    @Binding var text: String
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+            TextField("Search", text: $text)
+                .font(.subheadline)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .focused($focused)
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear Search")
+            }
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 36)
+        .background(Color.white.opacity(0.08), in: Capsule())
+        .overlay {
+            Capsule()
+                .strokeBorder(Color.white.opacity(focused ? 0.22 : 0.06))
+        }
+        .contentShape(Capsule())
+        .onTapGesture {
+            focused = true
+        }
+        .animation(.easeInOut(duration: 0.15), value: focused)
     }
 }
 
